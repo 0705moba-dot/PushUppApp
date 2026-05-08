@@ -1,0 +1,254 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #08080f;
+  --panel:     #11111c;
+  --border:    #1e1e2e;
+  --accent:    #00ff88;
+  --accent2:   #00cc6a;
+  --text:      #f0f0f0;
+  --text-dim:  #555;
+  --warn:      #ffaa00;
+  --danger:    #ff4455;
+  --up-col:    #00ff88;
+  --down-col:  #ff6b35;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ── Layout ──────────────────────────────────── */
+
+.app {
+  display: flex;
+  height: 100dvh;
+  gap: 0;
+}
+
+.camera-wrapper {
+  position: relative;
+  flex: 1 1 auto;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-panel {
+  flex: 0 0 260px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px;
+  gap: 24px;
+  overflow-y: auto;
+}
+
+/* ── Camera / Canvas ─────────────────────────── */
+
+#video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* mirror like a selfie cam */
+}
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1); /* mirror canvas to match video */
+  pointer-events: none;
+}
+
+/* ── Status badge ────────────────────────────── */
+
+.status-badge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  white-space: nowrap;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.status-badge.ready    { color: var(--accent);   border-color: var(--accent); }
+.status-badge.up       { color: var(--up-col);   border-color: var(--up-col); }
+.status-badge.down     { color: var(--down-col); border-color: var(--down-col); }
+.status-badge.warn     { color: var(--warn);     border-color: var(--warn); }
+.status-badge.error    { color: var(--danger);   border-color: var(--danger); }
+
+/* ── Rep counter ─────────────────────────────── */
+
+.counter-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.counter-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+}
+
+.counter-value {
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  transition: transform 0.1s ease;
+}
+
+.counter-value.bump {
+  animation: bump 0.35s ease;
+}
+
+@keyframes bump {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); color: #fff; }
+  100% { transform: scale(1); }
+}
+
+/* ── Phase row ───────────────────────────────── */
+
+.phase-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+}
+
+.phase-pill {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.phase-pill.active-up   { border-color: var(--up-col);   color: var(--up-col);   background: rgba(0,255,136,0.08); }
+.phase-pill.active-down { border-color: var(--down-col); color: var(--down-col); background: rgba(255,107,53,0.1); }
+
+.phase-arrow {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+/* ── Depth bar ───────────────────────────────── */
+
+.range-bar-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.range-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.range-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.range-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--up-col), var(--down-col));
+  border-radius: 4px;
+  transition: width 0.08s linear;
+}
+
+/* ── Reset button ────────────────────────────── */
+
+.reset-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ── Instructions ────────────────────────────── */
+
+.instructions {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.instructions strong {
+  color: var(--text);
+}
+
+/* ── Responsive: portrait / narrow ──────────── */
+
+@media (max-width: 600px) {
+  .app { flex-direction: column; }
+
+  .stats-panel {
+    flex: 0 0 auto;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .counter-value { font-size: 56px; }
+  .instructions  { display: none; }
+
+  .range-bar-wrap,
+  .phase-row { width: auto; flex: 1 1 100%; }
+}
